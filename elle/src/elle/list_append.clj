@@ -934,6 +934,13 @@
     :cycle-search-timeout   How many milliseconds are we willing to search a
                             single SCC for a cycle?
 
+    :search-unrequested-anomalies?  Defaults to true. When explicitly false,
+                            restrict BFS cycle exemplar searches to types
+                            reportable under :consistency-models and :anomalies.
+                            Cycle existence checks and timeout fallbacks still
+                            run. Extra exemplars and model-boundary diagnostics
+                            may be less complete.
+
     :directory              Where to output files, if desired. (default nil)
 
     :plot-format            Either :png or :svg (default :svg)

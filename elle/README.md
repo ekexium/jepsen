@@ -17,3 +17,24 @@ Install this module before the local Jepsen framework and TiDB adapter:
 
 Keep upstream imports and downstream modifications in separate commits so
 future upgrades can identify the local changes directly.
+
+## Downstream change
+
+An explicit `:search-unrequested-anomalies? false` filters only BFS cycle
+exemplar specifications using the existing reportable-anomaly implication
+closure. Omitted, nil and true keep upstream behavior. Existence proofs,
+noncycle checks, required search timeouts and result priority are unchanged.
+This avoids potentially expensive diagnostics for anomaly types permitted by
+the caller's consistency contract; extra exemplars and model-boundary details
+may be less complete. This is an opt-in capacity change, not an upstream
+correctness fix or a general time/memory bound.
+
+Focused regressions:
+
+```sh
+cd elle
+lein test elle.cycle-search-test elle.txn-test elle.bfs-test elle.consistency-model-test
+```
+
+When updating the upstream baseline, keep this opt-in patch separate and
+recheck its implication closure against both TiDB consistency contracts.

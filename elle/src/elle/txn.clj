@@ -852,7 +852,10 @@
         ; possible, and offer an informative error message. These two variables
         ; help us do that.
         types  (atom [])  ; What kind of anomalies have we searched for?
-        cycles (atom [])] ; What anomalies did we find?
+        cycles (atom [])  ; What anomalies did we find?
+        specs  (cond->> cycle-anomaly-specs
+                 (false? (:search-unrequested-anomalies? opts))
+                 (filter (comp (reportable-anomaly-types opts) key)))]
     (util/timeout
       (:cycle-search-timeout opts cycle-search-timeout)
       ; If we time out...
@@ -888,7 +891,7 @@
                         redundant?))))
               (cycle-exists-cases->impossible-cycle-anomalies
                 cycle-exists-cases)
-              cycle-anomaly-specs)
+              specs)
       ; Combine with cycle-exists-cases
       (into cycle-exists-cases @cycles))))
 
@@ -929,7 +932,13 @@
   "Takes an options map, including a collection of expected consistency models
   :consistency-models, a set of additional :anomalies, an analyzer function,
   and a history. Analyzes the history and yields the analysis, plus an anomaly
-  map like {:G1c [...]}."
+  map like {:G1c [...]}.
+
+  :search-unrequested-anomalies? defaults to true. When explicitly false,
+  restricts BFS cycle exemplar searches to reportable anomaly types. Cycle
+  existence checks and timeout fallbacks still run; required searches retain
+  their timeout behavior. Extra exemplars and model-boundary diagnostics may
+  be less complete."
   [opts analyzer history]
   (let [; Analyze the history. Duplicating some of the logic in core/check-
         ; here...
