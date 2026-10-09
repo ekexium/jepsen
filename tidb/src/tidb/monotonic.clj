@@ -135,13 +135,17 @@
 (defn consistency-options
   "Check the SQL isolation level and retain the old checker's realtime
   constraints. SI plus G-single-realtime is weaker than strong SI, which
-  would introduce additional requirements beyond the original workload."
+  would introduce additional requirements beyond the original workload.
+  Skip extra BFS exemplars for unrequested anomalies; required checks and
+  their timeout reporting remain enabled."
   [opts]
-  (case (util/isolation-level opts)
-    :read-committed {:consistency-models [:read-committed]
-                     :anomalies [:G1c-realtime]}
-    :repeatable-read {:consistency-models [:snapshot-isolation]
-                      :anomalies [:G1c-realtime :G-single-realtime]}))
+  (assoc
+    (case (util/isolation-level opts)
+      :read-committed {:consistency-models [:read-committed]
+                       :anomalies [:G1c-realtime]}
+      :repeatable-read {:consistency-models [:snapshot-isolation]
+                        :anomalies [:G1c-realtime :G-single-realtime]})
+    :search-unrequested-anomalies? false))
 
 (defn indexed-checker
   "Precompute the history index before Elle starts concurrent folds. This

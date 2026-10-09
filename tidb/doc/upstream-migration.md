@@ -5,18 +5,22 @@ This branch merges upstream Jepsen `v0.3.14` (`e5c458ad`) into PingCAP's
 compatibility changes reproduce the locally validated rebase at `2de6277a`;
 subsequent corrections are scoped separately below.
 The framework retains the `org.clojars.pingcap/jepsen` coordinate, now at
-`0.3.14-SNAPSHOT`, and uses Elle 0.2.7; build it locally as shown below.
+`0.3.14-SNAPSHOT`, and uses vendored Elle 0.2.7 with a separate opt-in capacity patch; build both
+local modules as shown below.
 
 ## Build and runtime
 
-Use JDK 21 or newer and Leiningen. Install the local framework before building
-TiDB so the JAR includes the PingCAP framework changes:
+Use JDK 21 or newer and Leiningen. Install the vendored Elle module and local
+framework before building TiDB. No separately published downstream Elle artifact
+is required; see `elle/README.md` for its pinned baseline and patch.
 
 ```sh
-cd jepsen
-lein install
+cd elle
+lein do clean, install
+cd ../jepsen
+lein do clean, install
 cd ../tidb
-lein uberjar
+lein do clean, uberjar
 ```
 
 The result is `tidb/target/tidb-0.1.1-SNAPSHOT-standalone.jar`.
@@ -64,6 +68,11 @@ in the checker, as it was at the fork head.
   adding G1/full SI checks, without silently requiring the stronger strong-SI
   model. Real local testing found a history rejected only by strong SI; that
   history is retained separately for further investigation.
+- Both contracts opt out of unrequested cycle exemplar searches. Required
+  anomaly types use Elle's existing implication closure; G1a/G1b and other
+  noncycle checks remain active, and required-search timeouts remain unknown.
+  The default 1,000 ms SCC search budget is unchanged. This reduces optional
+  diagnostics and does not impose a whole-checker time or memory bound.
 - A small wrapper eagerly builds history pair indices to avoid Elle 0.2.7's
   known sparse-history deadlock. It can be removed after adopting a release
   containing Elle commit `fa0e699ec3488b9dfc660be4fcf7e9547bbea4e0`.
