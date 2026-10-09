@@ -38,3 +38,6 @@ lein test elle.cycle-search-test elle.txn-test elle.bfs-test elle.consistency-mo
 
 When updating the upstream baseline, keep this opt-in patch separate and
 recheck its implication closure against both TiDB consistency contracts.
+
+The small `histories/si-without-g-single.edn` fixture is retained for the upstream
+default suite. Large performance-only history fixtures are not vendored.
