@@ -58,12 +58,14 @@ in the checker, as it was at the fork head.
 
 ## Adaptations
 
-- Append and transactional register workloads use Elle models. RC selects
-  `:read-committed` plus `:G1c-realtime`; RR selects `:snapshot-isolation`
-  plus `:G1c-realtime` and `:G-single-realtime`. These retain the old realtime constraints while
-  adding G1/full SI checks, without silently requiring the stronger strong-SI
-  model. Real local testing found a history rejected only by strong SI; that
-  history is retained separately for further investigation.
+- Append and transactional register workloads use official Elle models. RC
+  selects only `:read-committed`, including G1 checks, without the fork's extra
+  `:G1c-realtime` constraint. RR selects `:snapshot-isolation` plus
+  `:G1c-realtime` and `:G-single-realtime`, retaining its previous realtime
+  constraints without requiring the stronger strong-SI model. Pure RC does not
+  guarantee realtime ordering. Elle's default search timeout and unknown-result
+  handling remain unchanged; this configuration does not guarantee that every
+  possible history can be checked within its resource budget.
 - A small wrapper eagerly builds history pair indices to avoid Elle 0.2.7's
   known sparse-history deadlock. It can be removed after adopting a release
   containing Elle commit `fa0e699ec3488b9dfc660be4fcf7e9547bbea4e0`.

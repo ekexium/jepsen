@@ -133,13 +133,12 @@
                                (reads key-count)]))}))
 
 (defn consistency-options
-  "Check the SQL isolation level and retain the old checker's realtime
-  constraints. SI plus G-single-realtime is weaker than strong SI, which
-  would introduce additional requirements beyond the original workload."
+  "Check RC without additional realtime constraints. For RR, retain the old
+  checker's realtime constraints: SI plus G-single-realtime is weaker than
+  strong SI, which would impose additional requirements."
   [opts]
   (case (util/isolation-level opts)
-    :read-committed {:consistency-models [:read-committed]
-                     :anomalies [:G1c-realtime]}
+    :read-committed {:consistency-models [:read-committed]}
     :repeatable-read {:consistency-models [:snapshot-isolation]
                       :anomalies [:G1c-realtime :G-single-realtime]}))
 

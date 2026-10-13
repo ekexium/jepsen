@@ -149,8 +149,12 @@
   (is (true? (:valid? (check-workload monotonic/append-workload {}
                                     (history realtime-scope-history))))))
 
-(deftest completed-reads-cannot-observe-future-invocations
-  (doseq [isolation [:repeatable-read :read-committed]]
-    (is (false? (:valid? (check-workload monotonic/append-workload
-                                        {:isolation isolation}
-                                        (history future-read-history)))))))
+(deftest realtime-constraints-apply-to-rr-only
+  ;; RC alone permits this serialization order regardless of wall-clock order.
+  ;; RR keeps the fork's existing realtime constraint.
+  (is (false? (:valid? (check-workload monotonic/append-workload
+                                      {:isolation :repeatable-read}
+                                      (history future-read-history)))))
+  (is (true? (:valid? (check-workload monotonic/append-workload
+                                     {:isolation :read-committed}
+                                     (history future-read-history))))))
